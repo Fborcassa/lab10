@@ -2,6 +2,7 @@ package it.unibo.oop.lab.lambda;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -15,6 +16,7 @@ import java.util.stream.IntStream;
 
 import static java.util.Collections.emptyList;
 import static java.util.Collections.emptyMap;
+import static java.util.Collections.list;
 
 /**
  * This class will contain four utility functions on lists and maps, of which the first one is provided as example.
@@ -68,7 +70,10 @@ public final class LambdaUtilities {
         /*
          * Suggestion: consider Optional.filter
          */
-        return emptyList();
+
+        final List<Optional<T>> newList = new ArrayList<>();
+        list.forEach(t -> newList.add(Optional.ofNullable(t).filter(pre)));
+        return newList;
     }
 
     /**
@@ -88,8 +93,28 @@ public final class LambdaUtilities {
     public static <R, T> Map<R, Set<T>> group(final List<T> list, final Function<T, R> op) {
         /*
          * Suggestion: consider Map.merge
-         */
-        return emptyMap();
+
+        personal observations
+        map.merge works as follows: if key doesn't exist then we're good.
+        if it does exist, we call the Function op.
+        in this specific case, we need to get the existing set of values associated with it,
+        add the new values to it, and return the whole new set. the whole new set will be associated
+        with the existing key.
+        in the BiFunction (the lamba, actually), inputs are s1 which is the existing set,
+        and s2 which is the new set that wants to get added to the key.
+
+        so, for example, inside the bifunction, i could override the previous set, instead of appending new elements, if i wanted to.
+        */
+        Map<R, Set<T>> groupedMap = new HashMap<>();
+        list.forEach( (e) -> {
+            groupedMap.merge(op.apply(e), Set.of(e), (s1, s2) -> {
+                final Set<T> allvalues = new LinkedHashSet<>(s1); //using an hashset so values don't get repeated between sets
+                allvalues.addAll(s2);
+                return allvalues;
+            });
+        });
+        //not sure if using nested lambdas is bad coding practice
+        return groupedMap;
     }
 
     /**
@@ -112,7 +137,11 @@ public final class LambdaUtilities {
          *
          * Keep in mind that a map can be iterated through its forEach method
          */
-        return emptyMap();
+        Map<K, V> defMap = new HashMap<>();
+        map.forEach((k, v) -> {
+            defMap.put(k, v.orElse(def.get()));
+        });
+        return defMap;
     }
 
     /**
