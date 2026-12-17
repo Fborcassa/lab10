@@ -21,7 +21,7 @@ public final class DrawNumberApp implements DrawNumberViewObserver {
     private static int ATTEMPTS = 10;
     //these three are not required, the builder pattern for Configuration is more efficent
     */
-    private static final String CONFIG_STRING = "config.yaml";
+    private static final String CONFIG_STRING = "config.yml";
 
     private final DrawNumber model;
     private final List<DrawNumberView> views;
@@ -51,7 +51,7 @@ public final class DrawNumberApp implements DrawNumberViewObserver {
             for(var contents = config.readLine(); contents != null; contents = config.readLine()) {
                 final String[] s = contents.split(":");
                 final int value = Integer.parseInt(s[1].trim());
-                switch (s[0]) {
+                switch (s[0].trim()) {
                     case "max":
                         configurationBuilder.withMax(value);
                         break;
@@ -68,14 +68,22 @@ public final class DrawNumberApp implements DrawNumberViewObserver {
             }
         } catch (IOException | NumberFormatException e) {
             //TODO make a method that displays an error on view
-            //displayError.(e.getMessage());
             e.printStackTrace();
+        } catch (NullPointerException n) {
+            //i should make a default configuration here
+            throw new NullPointerException("error reading file! is "+CONFIG_STRING+" the correct file?");
         }
         final Configuration configuration = configurationBuilder.build();
 
         this.model = configuration.isConsistent()
         ? new DrawNumberImpl(configuration)
         : new DrawNumberImpl(new Configuration.Builder().build());
+    }
+
+    private void displayError(final String err) {
+        for (final DrawNumberView view: views) {
+            view.displayError(err);
+        }
     }
 
     @Override
@@ -118,7 +126,12 @@ public final class DrawNumberApp implements DrawNumberViewObserver {
      * @throws FileNotFoundException if the configuration file cannot be fetched
      */
     public static void main() throws FileNotFoundException {
-        new DrawNumberApp(new DrawNumberViewImpl());
+        new DrawNumberApp(new DrawNumberViewImpl(),
+            new DrawNumberViewImpl(),
+            new PrintStreamView(System.out),
+            new PrintStreamView("output.log")
+        );
+        //TODO: all views play the same game. Is this intended, or should each view have it's own game/model?
     }
 
 }
