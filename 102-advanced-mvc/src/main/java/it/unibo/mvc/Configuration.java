@@ -82,7 +82,9 @@ public final class Configuration {
          * Default constructor. Produces a builder with the default configuration.
          */
         public Builder() {
-            // Default constructor
+            this.currentMin = DEFAULT_MIN;
+            this.currentMax = DEFAULT_MAX;
+            this.currentAttempts = DEFAULT_ATTEMPTS;
         }
 
         /**

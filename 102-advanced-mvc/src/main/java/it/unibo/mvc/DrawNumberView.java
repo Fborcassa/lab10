@@ -6,6 +6,14 @@ package it.unibo.mvc;
 public interface DrawNumberView {
 
     /**
+     * informs the user about any error occurred in the controller.
+     * 
+     * @param message message to display about the error
+     */
+
+    void displayError(String message);
+
+    /**
      * Sets the observer/controller for this view.
      *
      * @param observer the controller to attach

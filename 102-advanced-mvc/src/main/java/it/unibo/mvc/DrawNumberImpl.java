@@ -29,6 +29,13 @@ public final class DrawNumberImpl implements DrawNumber {
         this.reset();
     }
 
+    public DrawNumberImpl(Configuration configuration) {
+        this.min = configuration.getMin();
+        this.max = configuration.getMax();
+        this.attempts = configuration.getAttempts();
+        this.reset();
+    }
+
     @Override
     public void reset() {
         this.remainingAttempts = this.attempts;
